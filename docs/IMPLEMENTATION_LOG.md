@@ -926,3 +926,9 @@ Load Photos → Load Metadata → Merge Metadata with Photos
   - Breckenridge: 3 remounts and 5 of 5 legs lost the bloom before; 0 and 0 after. Thumbnail click: no lightbox before, lightbox after. New York lost 2 of 5 legs, and Goa remounted as "India" on 1 of 2 legs; both are clean after.
   - A sweep across North America and back mounted 5 blooms before and 3 after (only towns the pointer passed over). Hovering India still opens its bloom, and leaving the map closes it. A New Jersey "Nearest: New York" bloom holds still while the pointer travels to a photo, which then opens.
   - Clicking a town with its bloom open still focuses it. Tapping a town on a 390 px touch viewport focuses it and leaves no bloom. Reduced motion passes the same checks. tsc is clean, and eslint reports only the existing `<img>` warnings.
+
+## 2026-12-03: Site Polish Pass
+
+**Status:** On `feature/site-polish`, one commit per item, pushed as each lands.
+
+- **Scaffold files:** removed the create-next-app SVGs from `public/` (`file`, `globe`, `next`, `vercel`, `window`). A repo-wide grep found no references.
