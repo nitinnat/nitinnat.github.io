@@ -3,6 +3,7 @@ import { getAllPostSlugs, getAllPosts, getPostBySlug } from "@/lib/content";
 import { compileMDX } from "@/lib/mdx";
 import { Mermaid } from "@/components/mdx/mermaid";
 import { CodeBlock } from "@/components/mdx/code-block";
+import { PostImage } from "@/components/mdx/post-image";
 import Link from "next/link";
 import { PostOutline } from "@/components/post-outline";
 
@@ -94,7 +95,7 @@ export default async function PostPage({ params }: PostPageProps) {
         </header>
 
         <div className="mdx-content">
-          <MDXContent components={{ pre: CodeBlock, Mermaid }} />
+          <MDXContent components={{ pre: CodeBlock, Mermaid, img: PostImage }} />
         </div>
 
         <nav aria-label="More writing" className="not-prose mt-16 grid gap-8 border-t border-border pt-10 sm:grid-cols-2">

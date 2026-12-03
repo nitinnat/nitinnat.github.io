@@ -940,3 +940,10 @@ Load Photos → Load Metadata → Merge Metadata with Photos
   - Posts end with Older/Newer links in date order (the order of the blog index).
   - Not done: tags on the blog index cards. Each card is one link and posts carry five or six tags, so it would need nested links and would not stay quiet. The tag page has no page title of its own because metadata was out of scope for this pass.
   - Verified: Playwright walked all five posts (older/newer targets match the index order) and followed a tag link to its filtered list; dark and light at 1440 and 390 px with no overflow. The production build emits 22 tag pages.
+- **Post images:**
+  - `copy-assets.js` writes a WebP (quality 82) next to every PNG/JPEG it copies, unless the source already has a `.webp` of that name. The originals are still copied.
+  - `src/components/mdx/post-image.tsx` is the posts' MDX `img`: a server component that reads the original's dimensions with `sharp` and renders `width`/`height`, `loading="lazy"`, `decoding="async"`, and the WebP when it exists. No WebP falls back to the original; a file missing from `public/` (or an external URL) renders without dimensions.
+  - The diagrams are 1408x768, twice the 704 px article column, so nothing is resized.
+  - Graph RAG post, five diagrams: 3,071,932 bytes of PNG, all fetched at load, became 340,324 bytes of WebP, of which only the first (62,208) is fetched at load and the rest as they scroll into view. Layout shift while scrolling the page is 0.
+  - Gotcha: the post diagrams were missing from the local `content/assets` (only `photos/` was synced), so they 404 in dev until fetched. They were pulled from the live site for this work.
+  - Lint: one more `require()` error in `scripts/` and one more `<img>` warning, both the same kind the repo already carries.
