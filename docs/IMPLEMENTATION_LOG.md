@@ -932,3 +932,4 @@ Load Photos → Load Metadata → Merge Metadata with Photos
 **Status:** On `feature/site-polish`, one commit per item, pushed as each lands.
 
 - **Scaffold files:** removed the create-next-app SVGs from `public/` (`file`, `globe`, `next`, `vercel`, `window`). A repo-wide grep found no references.
+- **Skip link:** `layout.tsx` gains a "Skip to content" link, `sr-only` until focused, targeting `<main id="main" tabIndex={-1}>` so focus actually moves past the header. Verified at 1440 and 390 px: first Tab reveals it, Enter moves focus to `<main>`, no overflow or console errors.
