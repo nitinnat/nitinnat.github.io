@@ -935,3 +935,8 @@ Load Photos → Load Metadata → Merge Metadata with Photos
 - **Skip link:** `layout.tsx` gains a "Skip to content" link, `sr-only` until focused, targeting `<main id="main" tabIndex={-1}>` so focus actually moves past the header. Verified at 1440 and 390 px: first Tab reveals it, Enter moves focus to `<main>`, no overflow or console errors.
 - **404 page:** `src/app/not-found.tsx` replaces the unstyled Next default with the site's eyebrow + serif heading and links to home and writing. Verified in dark and light at 1440 and 390 px; after a production build `out/404.html` is the styled page (GitHub Pages serves that file for unknown paths).
 - **Home essay label:** "Latest essay" is now "Featured essay" (still the newest post), since the newest post is from February 2026 and "latest" advertised that.
+- **Post navigation:**
+  - Post tags link to `/blog/tag/[tag]/`, a statically generated route (`generateStaticParams` over every tag, `dynamicParams = false`). The blog index and the tag page share `src/components/post-list.tsx`.
+  - Posts end with Older/Newer links in date order (the order of the blog index).
+  - Not done: tags on the blog index cards. Each card is one link and posts carry five or six tags, so it would need nested links and would not stay quiet. The tag page has no page title of its own because metadata was out of scope for this pass.
+  - Verified: Playwright walked all five posts (older/newer targets match the index order) and followed a tag link to its filtered list; dark and light at 1440 and 390 px with no overflow. The production build emits 22 tag pages.

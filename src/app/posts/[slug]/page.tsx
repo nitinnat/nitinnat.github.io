@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getAllPostSlugs, getPostBySlug } from "@/lib/content";
+import { getAllPostSlugs, getAllPosts, getPostBySlug } from "@/lib/content";
 import { compileMDX } from "@/lib/mdx";
 import { Mermaid } from "@/components/mdx/mermaid";
 import { CodeBlock } from "@/components/mdx/code-block";
@@ -50,6 +50,12 @@ export default async function PostPage({ params }: PostPageProps) {
   }
 
   const MDXContent = await compileMDX(post.content);
+  const posts = getAllPosts();
+  const index = posts.findIndex((candidate) => candidate.meta.slug === slug);
+  const adjacent = [
+    { label: "← Older", post: index < 0 ? undefined : posts[index + 1], className: "" },
+    { label: "Newer →", post: posts[index - 1], className: "sm:col-start-2 sm:text-right" },
+  ];
   const readingMinutes = Math.max(1, Math.ceil(post.content.trim().split(/\s+/).length / 220));
 
   return (
@@ -75,12 +81,13 @@ export default async function PostPage({ params }: PostPageProps) {
           {post.meta.tags && post.meta.tags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {post.meta.tags.map((tag) => (
-                <span
+                <Link
                   key={tag}
-                  className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground"
+                  href={`/blog/tag/${tag}`}
+                  className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
                 >
                   {tag}
-                </span>
+                </Link>
               ))}
             </div>
           )}
@@ -89,6 +96,18 @@ export default async function PostPage({ params }: PostPageProps) {
         <div className="mdx-content">
           <MDXContent components={{ pre: CodeBlock, Mermaid }} />
         </div>
+
+        <nav aria-label="More writing" className="not-prose mt-16 grid gap-8 border-t border-border pt-10 sm:grid-cols-2">
+          {adjacent.map(
+            ({ label, post: other, className }) =>
+              other && (
+                <Link key={label} href={`/posts/${other.meta.slug}`} className={`group ${className}`}>
+                  <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+                  <p className="mt-3 font-serif text-xl leading-snug tracking-tight text-foreground group-hover:underline group-hover:underline-offset-4">{other.meta.title}</p>
+                </Link>
+              ),
+          )}
+        </nav>
       </article>
     </div>
   );
