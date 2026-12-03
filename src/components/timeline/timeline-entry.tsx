@@ -60,8 +60,9 @@ export function TimelineEntryCard({ entry, index, variant = "work" }: TimelineEn
     withViewTransition(() => {
       article.style.viewTransitionName = "";
       panel.style.viewTransitionName = "role-card";
-      dialogRef.current!.showModal();
+      // Content first, so showModal() finds the close button to focus.
       flushSync(() => setExpanded(true));
+      if (!dialogRef.current!.open) dialogRef.current!.showModal();
     }).then(() => {
       panel.style.viewTransitionName = "";
     });
@@ -217,58 +218,63 @@ export function TimelineEntryCard({ entry, index, variant = "work" }: TimelineEn
           if (event.target === dialogRef.current) closeDialog();
         }}
       >
+        {/* The panel's content mounts on open, so eleven closed dialogs don't ship in the page's HTML. */}
         <div ref={panelRef} className={cn(
           "not-prose rounded-lg border bg-card p-4 shadow-2xl md:p-8",
           variant === "education" ? "border-emerald-500/20" : "border-primary/20"
         )}>
-                {/* Close button */}
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex-1" />
-                  <button
-                    onClick={closeDialog}
-                    className="inline-flex size-11 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    aria-label="Close modal"
+          {expanded && (
+            <>
+              {/* Close button */}
+              <div className="flex justify-between items-start mb-4">
+                <div className="flex-1" />
+                <button
+                  onClick={closeDialog}
+                  className="inline-flex size-11 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  aria-label="Close modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Modal header */}
+              <div className="mb-6 pr-2">
+                <h2 id={`timeline-dialog-${variant}-${index}`} className="mb-1 font-serif text-2xl tracking-tight text-foreground md:text-3xl">{entry.title}</h2>
+                <p className="text-muted-foreground text-xs md:text-sm">{entry.company} • {entry.dateRange}</p>
+                {entry.skills && <SkillBadges skillIds={entry.skills} className="mt-3" />}
+              </div>
+
+              {/* Main description */}
+              <div className="mb-6">
+                <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-foreground">Overview</h3>
+                <p className="text-sm md:text-base text-foreground/80 leading-relaxed">
+                  {entry.description}
+                </p>
+              </div>
+
+              {/* Expanded content */}
+              <div className="mb-6">
+                <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-foreground">Details</h3>
+                <p className="text-sm md:text-base text-foreground/70 leading-relaxed whitespace-pre-wrap">
+                  {entry.expandedContent}
+                </p>
+              </div>
+
+              {/* Link */}
+              {entry.link && (
+                <div className="pt-4 border-t border-primary/10">
+                  <a
+                    href={entry.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
                   >
-                    <X className="w-5 h-5" />
-                  </button>
+                    {entry.link.label} ↗
+                  </a>
                 </div>
-
-                {/* Modal header */}
-                <div className="mb-6 pr-2">
-                  <h2 id={`timeline-dialog-${variant}-${index}`} className="mb-1 font-serif text-2xl tracking-tight text-foreground md:text-3xl">{entry.title}</h2>
-                  <p className="text-muted-foreground text-xs md:text-sm">{entry.company} • {entry.dateRange}</p>
-                  {entry.skills && <SkillBadges skillIds={entry.skills} className="mt-3" />}
-                </div>
-
-                {/* Main description */}
-                <div className="mb-6">
-                  <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-foreground">Overview</h3>
-                  <p className="text-sm md:text-base text-foreground/80 leading-relaxed">
-                    {entry.description}
-                  </p>
-                </div>
-
-                {/* Expanded content */}
-                <div className="mb-6">
-                  <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-foreground">Details</h3>
-                  <p className="text-sm md:text-base text-foreground/70 leading-relaxed whitespace-pre-wrap">
-                    {entry.expandedContent}
-                  </p>
-                </div>
-
-                {/* Link */}
-                {entry.link && (
-                  <div className="pt-4 border-t border-primary/10">
-                    <a
-                      href={entry.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-                    >
-                      {entry.link.label} ↗
-                    </a>
-                  </div>
-                )}
+              )}
+            </>
+          )}
         </div>
       </dialog>
     </div>
