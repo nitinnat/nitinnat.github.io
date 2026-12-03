@@ -55,7 +55,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-5 pb-20 md:px-10">
           <Link href={`/posts/${posts[0].meta.slug}`} className="group flex flex-col justify-between gap-8 border-t border-border py-10 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Latest essay</p>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Featured essay</p>
               <h2 className="mt-4 max-w-3xl font-serif text-3xl tracking-tight group-hover:text-amber-700 dark:group-hover:text-amber-200 md:text-5xl">{posts[0].meta.title}</h2>
             </div>
             <ArrowUpRight className="size-8 shrink-0" aria-hidden="true" />
