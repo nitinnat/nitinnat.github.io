@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import mermaid from "mermaid";
 import { useTheme } from "next-themes";
 
 interface MermaidProps {
@@ -23,14 +22,14 @@ export function Mermaid({ chart }: MermaidProps) {
 
     const currentTheme = resolvedTheme || theme || "dark";
 
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: currentTheme === "dark" ? "dark" : "default",
-      securityLevel: "loose",
-    });
-
     const renderDiagram = async () => {
       try {
+        const { default: mermaid } = await import("mermaid");
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: currentTheme === "dark" ? "dark" : "default",
+          securityLevel: "loose",
+        });
         const id = `mermaid-${Math.random().toString(36).substring(7)}`;
         const { svg } = await mermaid.render(id, chart);
         setSvg(svg);

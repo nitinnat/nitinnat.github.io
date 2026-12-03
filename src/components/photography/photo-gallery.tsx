@@ -109,6 +109,8 @@ export function PhotoGallery({ items }: PhotoGalleryProps) {
               <img
                 src={src}
                 alt={item.alt || ""}
+                width={item.width}
+                height={item.height}
                 loading="lazy"
                 className="w-full h-auto rounded-lg shadow-sm transition-transform duration-300 hover:scale-[1.02]"
               />

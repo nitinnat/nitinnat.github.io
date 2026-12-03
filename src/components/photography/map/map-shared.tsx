@@ -414,7 +414,7 @@ export function usePhotoLightbox() {
 
 export function PlaceStrip({ place, onOpen }: { place: Place | null; onOpen: (photo: GeoPhoto) => void }) {
   return (
-    <div className="mt-6 min-h-[11rem]">
+    <div className={place ? "mt-6 min-h-[11rem]" : undefined}>
       <AnimatePresence mode="popLayout" initial={false}>
         {place && (
           <motion.div

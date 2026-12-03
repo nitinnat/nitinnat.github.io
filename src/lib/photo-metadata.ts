@@ -24,14 +24,19 @@ export function loadPhotoMetadata(): PhotoMetadataMap {
   }
 }
 
-export function mergeMetadataIntoPhotos<T extends { id: string }>(
+// Alt text reads "Denali Viewpoint, Alaska, November 2018"; an untagged photo keeps its own alt in place of the location.
+export function mergeMetadataIntoPhotos<T extends { id: string; alt?: string }>(
   photos: T[],
   metadata: PhotoMetadataMap
 ): (T & { location?: string; date?: string; tagged?: boolean })[] {
-  return photos.map((photo) => ({
-    ...photo,
-    location: metadata[photo.id]?.location,
-    date: metadata[photo.id]?.date,
-    tagged: metadata[photo.id]?.tagged,
-  }));
+  return photos.map((photo) => {
+    const { location, date, tagged } = metadata[photo.id] ?? {};
+    return {
+      ...photo,
+      location,
+      date,
+      tagged,
+      alt: [location ?? photo.alt, date?.replace(",", "")].filter(Boolean).join(", "),
+    };
+  });
 }
