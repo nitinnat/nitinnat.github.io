@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Camera, Cpu } from "lucide-react";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { getAllPosts } from "@/lib/content";
+import { projects } from "@/data/projects";
 
 const HERO_IMAGE = "/assets/photos/001.jpg";
 
@@ -49,6 +50,30 @@ export default function HomePage() {
           <h2 className="mt-3 font-serif text-2xl tracking-tight">Landscapes, travel, and quiet observations.</h2>
           <ArrowRight className="mt-8 size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
         </Link>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-16 md:px-10 md:pb-24">
+        <div className="border-t border-border pt-10">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Projects</p>
+          <h2 className="mt-4 max-w-3xl font-serif text-3xl tracking-tight md:text-5xl">Things I’ve built.</h2>
+        </div>
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          {projects.map((project) => (
+            <article key={project.name} className="flex flex-col rounded-2xl border border-border bg-card/60 p-6">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{project.tech.join(" · ")}</p>
+              <h3 className="mt-3 font-serif text-2xl tracking-tight">{project.name}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
+              <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-8 font-mono text-xs uppercase tracking-[0.16em]">
+                {project.links.map(({ label, href }) => (
+                  <Link key={href} href={href} className="inline-flex items-center gap-1.5 hover:text-amber-700 dark:hover:text-amber-200">
+                    {label}
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       {posts[0] && (
