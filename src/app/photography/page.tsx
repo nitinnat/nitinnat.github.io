@@ -18,6 +18,7 @@ import { clusterPhotos } from "@/lib/photo-clustering";
 import { positionClusters } from "@/lib/photo-positioning";
 import fs from "fs";
 import path from "path";
+import sharp from "sharp";
 
 const PHOTO_ASSETS_PATH = path.join(process.cwd(), "content/assets/photos");
 const IMAGE_EXTENSIONS = new Set([
@@ -49,13 +50,16 @@ function toSlug(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-function buildAltText(folder: string | null, filename: string) {
-  const base = path.basename(filename, path.extname(filename));
-  const cleaned = base.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
-  if (folder) {
-    return cleaned ? `${folder} ${cleaned}` : `${folder} photo`;
-  }
-  return cleaned || "Landscape photograph";
+function buildAltText(folder: string | null) {
+  return folder?.replace(/^\d+_/, "").replace(/([a-z])([A-Z])/g, "$1 $2") || "Landscape photograph";
+}
+
+// Dimensions of the published display copy, so the grid can reserve each photo's space before it loads.
+async function withDimensions<T extends PhotoItem>(photo: T): Promise<T> {
+  const file = path.join(process.cwd(), "public", decodeURI(photo.full ?? ""));
+  if (!photo.full || !fs.existsSync(file)) return photo;
+  const { width, height } = await sharp(file).metadata();
+  return { ...photo, width, height };
 }
 
 function getBasenameFromUrl(url: string) {
@@ -85,7 +89,7 @@ function findHeroFromAssets(): PhotoItem | null {
       return {
         id: "hero-001",
         ...photoUrls(entry.name),
-        alt: buildAltText(null, entry.name),
+        alt: buildAltText(null),
       };
     }
 
@@ -101,7 +105,7 @@ function findHeroFromAssets(): PhotoItem | null {
         return {
           id: "hero-001",
           ...photoUrls(`${entry.name}/${file.name}`),
-          alt: buildAltText(entry.name, file.name),
+          alt: buildAltText(entry.name),
           tags: [entry.name],
         };
       }
@@ -147,7 +151,7 @@ export function getGalleryFromAssets(): PhotoItem[] {
           id: slug || `${folderName}-${file.name}`,
           ...photoUrls(relativePath),
           source: relativePath,
-          alt: buildAltText(folderName, file.name),
+          alt: buildAltText(folderName),
           tags: [folderName],
         });
       }
@@ -162,7 +166,7 @@ export function getGalleryFromAssets(): PhotoItem[] {
         id: slug || entry.name,
         ...photoUrls(entry.name),
         source: entry.name,
-        alt: buildAltText(null, entry.name),
+        alt: buildAltText(null),
       });
     }
   }
@@ -262,7 +266,7 @@ export default async function PhotographyPage() {
   const baseGallery =
     galleryFromMeta.length > 0 ? galleryFromMeta : getGalleryFromAssets();
   const metadata = loadPhotoMetadata();
-  const galleryWithMetadata = mergeMetadataIntoPhotos(baseGallery, metadata);
+  const galleryWithMetadata = await Promise.all(mergeMetadataIntoPhotos(baseGallery, metadata).map(withDimensions));
 
   // Cluster and position photos for Photo Journey
   const clusters = clusterPhotos(galleryWithMetadata);

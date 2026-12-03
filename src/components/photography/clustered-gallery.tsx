@@ -124,6 +124,8 @@ export function ClusteredGallery({ clusters }: ClusteredGalleryProps) {
                       <img
                         src={src}
                         alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
                         className="w-full h-auto"
                         loading="lazy"
                       />
