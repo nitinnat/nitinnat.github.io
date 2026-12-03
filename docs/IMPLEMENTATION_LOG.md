@@ -933,3 +933,4 @@ Load Photos → Load Metadata → Merge Metadata with Photos
 
 - **Scaffold files:** removed the create-next-app SVGs from `public/` (`file`, `globe`, `next`, `vercel`, `window`). A repo-wide grep found no references.
 - **Skip link:** `layout.tsx` gains a "Skip to content" link, `sr-only` until focused, targeting `<main id="main" tabIndex={-1}>` so focus actually moves past the header. Verified at 1440 and 390 px: first Tab reveals it, Enter moves focus to `<main>`, no overflow or console errors.
+- **404 page:** `src/app/not-found.tsx` replaces the unstyled Next default with the site's eyebrow + serif heading and links to home and writing. Verified in dark and light at 1440 and 390 px; after a production build `out/404.html` is the styled page (GitHub Pages serves that file for unknown paths).
